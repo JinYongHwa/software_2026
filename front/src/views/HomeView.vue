@@ -1,5 +1,9 @@
 <template>
   <div>
+    <div class="text-right">
+      <v-btn color="primary" @click="moveWrite()">글쓰기</v-btn>
+    </div>
+    
     <table class="table">
       <thead>
         <tr>
@@ -31,6 +35,11 @@ export default{
         {no:4,title:"글제목",date:"2026-03-12 11:11",hits:10},
         {no:5,title:"글제목",date:"2026-03-12 11:11",hits:10},
       ]
+    }
+  },
+  methods:{
+    moveWrite(){
+      this.$router.push("/write") 
     }
   }
 }
