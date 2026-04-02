@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import Write from "../views/Write.vue"
-//var Write =require("../views/Write.vue")
+import Item from "../views/Item.vue"
+
 const routes = [
   {
     path: '/',
@@ -11,6 +12,10 @@ const routes = [
   {
     path:"/write",
     component:Write
+  },
+  {
+    path:"/article/:no",
+    component:Item
   }
 ]
 

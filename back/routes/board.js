@@ -19,6 +19,9 @@ router.get("/articles",async(req,res)=>{
     var offset=(page-1)*limit               //몇개를 skip 하고 보여줄건지
 
     var articles=await Article.findAll({
+        order:[
+            ["writeDate","DESC"]        //작성 시간으로 내림차순정렬
+        ],
         offset:offset,      //몇개를 SKIP 하고 가져올건지
         limit:limit         //글 한번에 가져오는 갯수 제한
     })        //글 전체목록 가져오기
@@ -69,6 +72,38 @@ router.delete("/article/:no",async(req,res)=>{
     })
 
 })
+//글 수정
+router.post("/article/modify/:no",async(req,res)=>{
+    var no=Number(req.params.no)    //글 번호 URL파라미터로 부터 가져오기
+    if(!no){ //글번호가 없으면
+        return res.json({
+            success:false,
+            message:"글번호가 없습니다"
+        })
+    }
+    //여기 코드가 실행된다는건 글번호가 있을때뿐
 
+    var article=await Article.findOne({     //글번호로 게시물 있는지 확인
+        where:{
+            no:no
+        }
+    })
+    if(!article){   //조회한 게시물이 없는경우
+        return res.json({
+            success:false,
+            message:"존재하지 않는 게시물 입니다"
+        })
+    }
+    //await 을 붙여서 쿼리가 실행 완료되고 난후 다음줄로 넘어가게함
+    await article.update({            //제목과 내용을 수정
+        title:req.body.title,
+        body:req.body.body
+    })
+
+    res.json({
+        success:true,
+        message:"게시물이 수정되었습니다"
+    })
+})
 
 module.exports=router

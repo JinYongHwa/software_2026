@@ -26,6 +26,11 @@ async function initModel(conn){
         writeDate:{
             type:DataTypes.DATE,
             defaultValue:DataTypes.NOW
+        },
+        //조회수
+        hits:{
+            type:DataTypes.BIGINT,
+            defaultValue:0
         }
     })
     //연결된 데이터베이스하고 동기화
