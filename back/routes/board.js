@@ -18,6 +18,11 @@ router.get("/articles",async(req,res)=>{
     var page=Number(req.query.page||1)      //보여줄 글 페이지 번호
     var offset=(page-1)*limit               //몇개를 skip 하고 보여줄건지
 
+    var count=await Article.count()
+    console.log("글갯수",count)
+    var pageCount=Math.ceil(count/limit)    //페이지갯수=올림(전체글갯수/한페이지당글갯수)
+    console.log("페이지갯수",pageCount)
+
     var articles=await Article.findAll({
         order:[
             ["writeDate","DESC"]        //작성 시간으로 내림차순정렬
@@ -27,7 +32,8 @@ router.get("/articles",async(req,res)=>{
     })        //글 전체목록 가져오기
     res.json({
         success:true,
-        articles:articles       //응답으로 글목록 보내기
+        articles:articles,       //응답으로 글목록 보내기
+        pageCount:pageCount     //페이지갯수 같이 넘겨주기
     })
 })
 router.get("/article/:no",async(req,res)=>{
@@ -38,6 +44,9 @@ router.get("/article/:no",async(req,res)=>{
             no:no       //no를 조건문에 넣음 where no=1
         }
     })
+    article.hits++     //조회수 하나 증가
+    article.save()     //조회수 증가된걸 디비에 저장
+
     res.json({
         success:true,
         article:article

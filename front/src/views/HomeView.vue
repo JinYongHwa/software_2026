@@ -1,5 +1,14 @@
 <template>
   <div>
+    <!-- 로그인되어있을경우 -->
+    <div v-if="loginUser">  
+      <span>{{ loginUser.name }}님</span> <v-btn @click="logout()">로그아웃</v-btn>
+    </div>
+    <!-- 로그인 되어있지 않을경우 -->
+    <div v-if="!loginUser">
+      <v-btn color="primary" to="/login">로그인</v-btn>
+    </div>
+
     <div class="text-right">
       <v-btn color="primary" @click="moveWrite()">글쓰기222</v-btn>
     </div>
@@ -14,7 +23,7 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="article in articleList">
+        <tr v-for="article in articleList" @click="clickArticle(article)">
           <td class="text-center">{{ article.no }}</td>
           <td>{{ article.title }}</td>
           <td class="text-center">{{ formatDate(article.writeDate,"YYYY-MM-DD HH:mm") }}</td>
@@ -22,6 +31,10 @@
         </tr>
       </tbody>
     </table>
+    <div class="text-center">
+      <v-pagination v-model="page" @update:modelValue="changePage" :length="pageCount"></v-pagination>
+      
+    </div>
   </div>
 </template>
 <script>
@@ -29,16 +42,20 @@ import moment from "moment"
 export default{
   data(){
     return {
-      articleList:[
-        // {no:1,title:"글제목",date:"2026-03-12 11:11",hits:10},
-        // {no:2,title:"글제목",date:"2026-03-12 11:11",hits:10},
-        // {no:3,title:"글제목",date:"2026-03-12 11:11",hits:10},
-        // {no:4,title:"글제목",date:"2026-03-12 11:11",hits:10},
-        // {no:5,title:"글제목",date:"2026-03-12 11:11",hits:10},
-      ]
+      loginUser:null,
+      page:1,
+      pageCount:null,
+      articleList:[]
     }
   },
   methods:{
+    async logout(){ //로그아웃 버튼이 클릭됐을때
+      var response=await this.$axios.get("/user/logout")
+      if(response.data.success){
+        this.loginUser=null
+      }
+    },
+
     //날짜를 포멧팅해주는 함수
     formatDate(value,format){
       var date=moment(value).format(format)
@@ -46,12 +63,32 @@ export default{
     },
     moveWrite(){
       this.$router.push("/write") 
+    },
+    //글을 클릭했을때
+    clickArticle(article){
+      this.$router.push(`/article/${article.no}`)
+    },
+    //사용자가 페이지를 클릭했을때
+    async changePage(page){
+      console.log(page)
+      //사용자가 선택한 페이지의 글을 가져온다
+      var result=await this.$axios.get(`/board/articles?page=${page}`)
+      this.articleList=result.data.articles
+      this.pageCount=result.data.pageCount
     }
   },
   async mounted(){  //화면에 보여지게 될때
 
     var result=await this.$axios.get("/board/articles") //백엔드로부터 데이터 가져오기
     this.articleList=result.data.articles     //가져온 데이터를 Vue 변수에 넣기
+    this.pageCount=result.data.pageCount      //가져온 페이지갯수 vue 변수에 넣기
+
+    //로그인된 사용자 정보 가져오기
+    var response=await this.$axios.get("/user/info")
+    if(response.data.login){  //로그인 되어있을경우
+      this.loginUser=response.data.user //로그인된 사용자 정보를 저장
+    }
+
   }
 }
 </script>

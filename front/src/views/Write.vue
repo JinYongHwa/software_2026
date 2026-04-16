@@ -41,6 +41,7 @@ export default{
                 writerName:""
             }
             //TODO: 글보기 페이지로 이동하게 하기
+            this.$router.replace(`/article/${result.data.article.no}`)
         }
     }
 }

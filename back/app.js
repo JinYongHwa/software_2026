@@ -13,11 +13,23 @@ const sequelize = new Sequelize('board', 'root', '123456', {
 var initModel=require("./model.js")
 initModel(sequelize)
 
-
+var session=require("express-session")
+var MysqlStore=require("express-mysql-session")(session)
+const options = {
+	host: 'localhost',
+	port: 3306,
+	user: 'root',
+	password: '123456',
+	database: 'board'
+};
+var sessionStore=new MysqlStore(options)
 var indexRouter = require('./routes/index');
-var usersRouter = require('./routes/users');
-
 var app = express();
+app.use(session({
+  key:"board_session_id",
+  secret:"test!@#%$$!",
+  store:sessionStore
+}))
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
@@ -30,8 +42,8 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
-app.use('/users', usersRouter);
 app.use("/api/board",require("./routes/board"))
+app.use("/api/user",require("./routes/user"))
 
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {

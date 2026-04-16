@@ -33,6 +33,30 @@ async function initModel(conn){
             defaultValue:0
         }
     })
+
+    //사용자 모델 만들기
+    global.User=conn.define("User",{
+        email:{
+            type:DataTypes.STRING(50),
+            allowNull:false,        //Null 값이 들어올수없게하기
+            primaryKey:true         //기본키(식별자)로 쓰도록하기
+        },
+        name:{
+            type:DataTypes.STRING(20),
+            allowNull:false
+        },
+        password:{
+            type:DataTypes.STRING(1000),
+            allowNull:false
+        },
+        //가입일자
+        joinDate:{
+            type:DataTypes.DATE,
+            defaultValue:DataTypes.NOW
+        }
+
+    })
+
     //연결된 데이터베이스하고 동기화
     await conn.sync({
         alter:true
