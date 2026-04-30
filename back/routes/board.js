@@ -1,10 +1,29 @@
 var express = require('express');
 var router = express.Router();
 
+
 router.post("/create",async(req,res)=>{
+    //로그인 여부 체크
+    if(!req.session.user){  //로그인 되어있지 않으면
+        return res.json({
+            success:false,
+            message:"로그인후 이용가능합니다"
+        })
+    }
+
     var board=req.body  //http body 에 있는 글 내용
     console.log(board)
+
+    //board.writerId=req.session.user.email   //writerId는 로그인된 사용자의 이메일 저장
     var createdArticle=await Article.create(board)  //데이터베이스에 글 저장
+
+    //사용자 PrimaryKey 로 찾기
+    var user=await User.findByPk(req.session.user.email)
+
+    //생성된 글에 작성자 지정
+    await createdArticle.setWriter(user)
+
+
     
     //결과 응답 보내기
     res.json({
@@ -24,6 +43,13 @@ router.get("/articles",async(req,res)=>{
     console.log("페이지갯수",pageCount)
 
     var articles=await Article.findAll({
+        include:[
+            {
+                attributes:["email","name"],
+                model:User,
+                as:"writer"
+            }
+        ],
         order:[
             ["writeDate","DESC"]        //작성 시간으로 내림차순정렬
         ],

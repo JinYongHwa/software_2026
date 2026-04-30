@@ -56,6 +56,20 @@ async function initModel(conn){
         }
 
     })
+    //User:Article 1:N
+    User.hasMany(Article,{
+        as:"articles",
+        foreignKey:"writerId",
+        constraints:false
+    })
+    //Article 은 작성자를 포함하고있다
+    Article.belongsTo(User,{
+        as:"writer",
+        foreignKey:"writerId",
+        constraints:false
+    })
+
+
 
     //연결된 데이터베이스하고 동기화
     await conn.sync({

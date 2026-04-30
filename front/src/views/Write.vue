@@ -1,7 +1,7 @@
 <template>
     <v-container>
         <v-text-field ref="articleTitle" v-model="article.title" label="글제목"></v-text-field>
-        <v-text-field v-model="article.writerName" label="작성자명"></v-text-field>
+        <!-- <v-text-field v-model="article.writerName" label="작성자명"></v-text-field> -->
         <v-textarea v-model="article.body" label="글내용"></v-textarea>
         
         <div class="text-center">

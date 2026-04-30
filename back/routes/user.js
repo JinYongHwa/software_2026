@@ -49,6 +49,7 @@ router.post("/login",async(req,res)=>{
 
     res.json({
         success:true,
+        user:loginedUser,
         message:"로그인에 성공했습니다"
     })
 

@@ -1,16 +1,8 @@
 <template>
   <div>
-    <!-- 로그인되어있을경우 -->
-    <div v-if="loginUser">  
-      <span>{{ loginUser.name }}님</span> <v-btn @click="logout()">로그아웃</v-btn>
-    </div>
-    <!-- 로그인 되어있지 않을경우 -->
-    <div v-if="!loginUser">
-      <v-btn color="primary" to="/login">로그인</v-btn>
-    </div>
 
     <div class="text-right">
-      <v-btn color="primary" @click="moveWrite()">글쓰기222</v-btn>
+      <v-btn :disabled="!$store.state.isLogin" color="primary" @click="moveWrite()">글쓰기</v-btn>
     </div>
     
     <table class="table">
@@ -18,6 +10,7 @@
         <tr>
           <th width="100px">글번호</th>
           <th>글제목</th>
+          <th width="100px">작성자</th>
           <th width="200px">작성시간</th>
           <th width="100px">조회수</th>
         </tr>
@@ -26,6 +19,9 @@
         <tr v-for="article in articleList" @click="clickArticle(article)">
           <td class="text-center">{{ article.no }}</td>
           <td>{{ article.title }}</td>
+          <td>
+              <div class="text-center" v-if="article.writer">{{ article.writer.name }}</div>
+          </td>
           <td class="text-center">{{ formatDate(article.writeDate,"YYYY-MM-DD HH:mm") }}</td>
           <td class="text-center">{{ article.hits }}</td>
         </tr>

@@ -22,6 +22,7 @@ export default{
         async login(){    //로그인 버튼 클릭시
             var response=await this.$axios.post("/user/login",this.user)
             if(response.data.success){  //로그인에 성공했을경우
+                this.$store.commit("setLoginUser",response.data.user) 
                 alert(response.data.message)    //로그인성공메세지띄우기
                 this.$router.replace("/")       //게시판글목록으로 이동
             }
