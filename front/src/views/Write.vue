@@ -1,6 +1,15 @@
 <template>
     <v-container>
         <v-text-field ref="articleTitle" v-model="article.title" label="글제목"></v-text-field>
+        <v-select v-model="article.categorys"
+        :return-object="true"
+        :items="categorys"
+        item-title="name"
+        :multiple="true"></v-select>
+
+        {{ article.categorys }}
+
+
         <!-- <v-text-field v-model="article.writerName" label="작성자명"></v-text-field> -->
         <v-textarea v-model="article.body" label="글내용"></v-textarea>
         
@@ -18,11 +27,19 @@ export default{
     },
     data(){
         return{
+            categorys:[],
             article:{
+                categorys:[],
                 title:"",
-                body:"",
-                writerName:""
+                body:""
             }
+        }
+        
+    },
+    async mounted(){
+        var result=await this.$axios.get("/category/list")
+        if(result.data.success){
+            this.categorys=result.data.list
         }
     },
     methods:{

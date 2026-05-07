@@ -56,6 +56,36 @@ async function initModel(conn){
         }
 
     })
+    global.Category=conn.define("Category",{
+        //카테고리 id
+        id:{
+            type:DataTypes.INTEGER,
+            primaryKey:true,
+            autoIncrement:true
+        },
+        name:{
+            type:DataTypes.STRING(30),
+            allowNull:false         //null 허용하지 않음
+        },
+
+    },{
+        createdAt:false,
+        updatedAt:false
+    })
+
+    //Article:Category  N:M
+    Article.belongsToMany(Category,{
+        as:"categorys",
+        constraints:false,
+        through:"ArticleCategory"
+    })
+    //Category:Article  N:M
+    Category.belongsToMany(Article,{
+        as:"articles",
+        constraints:false,
+        through:"ArticleCategory"
+    })
+
     //User:Article 1:N
     User.hasMany(Article,{
         as:"articles",

@@ -23,6 +23,11 @@ router.post("/create",async(req,res)=>{
     //생성된 글에 작성자 지정
     await createdArticle.setWriter(user)
 
+    //글에 선택된 카테고리 반복
+    for(var category of board.categorys){
+        var categoryDB=await Category.findByPk(category.id)
+        await createdArticle.addCategorys(categoryDB)   //작성자가 선택한 카테고리를 작성된 글과 연결
+    }
 
     
     //결과 응답 보내기
@@ -44,6 +49,11 @@ router.get("/articles",async(req,res)=>{
 
     var articles=await Article.findAll({
         include:[
+            {
+                model:Category,
+                as:"categorys",
+                attributes:["name"]
+            },
             {
                 attributes:["email","name"],
                 model:User,

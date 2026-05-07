@@ -2,13 +2,14 @@
   <div>
 
     <div class="text-right">
-      <v-btn :disabled="!$store.state.isLogin" color="primary" @click="moveWrite()">글쓰기</v-btn>
+      <v-btn :disabled="!$store.state.isLogin" color="primary" @click="moveWrite()">글쓰기2222</v-btn>
     </div>
     
     <table class="table">
       <thead>
         <tr>
           <th width="100px">글번호</th>
+          <th width="200px">카테고리</th>
           <th>글제목</th>
           <th width="100px">작성자</th>
           <th width="200px">작성시간</th>
@@ -18,6 +19,9 @@
       <tbody>
         <tr v-for="article in articleList" @click="clickArticle(article)">
           <td class="text-center">{{ article.no }}</td>
+          <td>
+            <span class="category" v-for="category in article.categorys">{{ category.name }}</span>
+          </td>
           <td>{{ article.title }}</td>
           <td>
               <div class="text-center" v-if="article.writer">{{ article.writer.name }}</div>
@@ -113,4 +117,11 @@ export default{
   }
 }
 
+.category{
+  color:red;
+  background:pink;
+  padding:4px 8px;
+  border-radius: 4px;
+  margin-right:8px;
+}
 </style>
